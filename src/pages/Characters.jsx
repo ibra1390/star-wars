@@ -7,11 +7,14 @@ export default function Characters() {
   const [search, setSearch] = useState("");
   
   const { data, loading, error } = useFetch(
-    search 
-      ? `https://swapi.dev/api/people/?search=${search}`
-      : "https://swapi.dev/api/people/"
+    "https://swapi.dev/api/people/"
   );
 
+  const filteredCharacters = data?.results?.filter(character =>
+    character.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  
   if (loading) return <Loader />;
   
   if (error) {
@@ -30,16 +33,9 @@ export default function Characters() {
         />
       </div>
 
-      {/* MENSAJE DE NO ENCONTRADOS */}
-      {data?.results?.length === 0 && (
-        <p className="text-gray-400 text-center">
-          NO CHARACTERS FOUND
-        </p>
-      )}
-
       {/* GRID DE CARDS */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {data?.results?.map((character) => (
+        {filteredCharacters?.map((character) => (
           <CharacterCard key={character.url} character={character} />
         ))}
       </div>
